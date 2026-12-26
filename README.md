@@ -1,14 +1,19 @@
-# Territory Rush
+# Territory Rush — Neon Frontier
 
-A full-screen, mobile-first territory capture game.
+A full-screen territory-capture arena with solo bot opponents and peer-to-peer rooms.
+
+## Play
+Open the GitHub Pages site. Choose **Play Now** for solo play, **Host Online** to create a room, or **Join Room** and enter the host's room code.
 
 ## Controls
-- Desktop: WASD / arrow keys to steer, Space to dash.
-- Mobile: joystick and DASH button.
-- Close a loop by returning to your territory to capture enclosed neutral cells.
-- Leaderboard is hidden by default; open it with the top-right list button.
+- Desktop: WASD or arrow keys to steer; Space to dash.
+- Mobile: joystick or swipe on the arena; tap DASH for a short boost.
+- Leaderboard and sound controls are in the top bar.
 
-## Multiplayer
-Choose HOST ONLINE to create a room and share its code. Friends choose JOIN ROOM and enter the code. PeerJS/WebRTC peer-to-peer signalling is used; the host tab must remain open. PLAY NOW starts a local AI arena.
+## Gameplay
+Leave your coloured territory, draw a trail, and reconnect to your own colour to claim enclosed space. Exposed trails can be broken. Captured land remains after respawning.
 
-GitHub Pages hosts the static client; it is not an always-on dedicated game server.
+## Online
+Rooms use PeerJS/WebRTC peer-to-peer connections. The host tab must stay open. Availability depends on the public signalling service and network conditions.
+
+GitHub Pages deploys from the root of `main`.

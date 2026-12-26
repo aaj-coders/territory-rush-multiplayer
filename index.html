@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#07111d"><title>Territory Rush — Arena</title>
+<meta name="theme-color" content="#07111d"><title>Territory Rush — Neon Frontier</title>
 <style>
 :root{color-scheme:dark;--bg:#07111d;--panel:#0c1a2adf;--line:#ffffff20;--muted:#9bb0c4;--mint:#5ce6d0}
 *{box-sizing:border-box}.hidden{display:none!important}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#eff8ff;font:14px system-ui,-apple-system,Segoe UI,Roboto,Arial;overscroll-behavior:none}
@@ -29,6 +29,23 @@ h1{font-size:clamp(30px,8vw,44px);letter-spacing:-.055em;line-height:1;margin:0 
 #roomline{display:none;font-size:11px;color:#b9d4e5;margin-top:10px}#roomline b{color:#69e8d4;letter-spacing:.1em}
 @media(max-width:700px){#top{padding:7px 7px;gap:5px}.logo{font-size:10px;padding:7px 8px}.stat{padding:5px 7px;min-width:55px}.stat b{font-size:14px}.stat small{font-size:8px}.iconbtn{width:36px;height:36px}#hint{top:55px;font-size:9px;max-width:80vw;overflow:hidden;text-overflow:ellipsis}#leader{top:52px;right:7px;width:145px;max-height:19vh}#mobile{display:flex}}
 @media(orientation:landscape) and (max-height:500px){#mobile{padding:0 12px}#stick{width:88px;height:88px}#knob{left:24px;top:24px;width:40px;height:40px}#dash{width:58px;height:58px}#hint{top:52px}#toast{bottom:105px}}
+/* Neon Frontier visual pass */
+:root{--bg:#06101b;--panel:#0b1b2def;--mint:#67f5dc;--line:#a9e9ff24}
+body{background:radial-gradient(ellipse at 50% 42%,#102943 0%,#081522 48%,#040b13 100%);letter-spacing:.01em}
+.glass{background:linear-gradient(145deg,#10243be8,#071421e8);border:1px solid #b7e9ff2b;box-shadow:0 8px 28px #0006,inset 0 1px #ffffff0b;backdrop-filter:blur(16px)}
+.logo{font-size:12px;letter-spacing:.12em}.logo span{color:#75f4dc;text-shadow:0 0 16px #48dfc277}
+.stat{min-width:70px;padding:7px 11px}.stat b{font-size:17px;text-shadow:0 0 14px #6cf2db35}
+button{transition:transform .12s ease,filter .12s ease,border-color .12s ease}button:hover{filter:brightness(1.14);border-color:#8cebdc77}
+button.primary{background:linear-gradient(120deg,#7cf7df,#4db8ed);box-shadow:0 7px 24px #39d8c52a}
+#hint{top:68px;padding:9px 15px;background:#071522d9;border-color:#7fe8dc30;box-shadow:0 6px 22px #0005;letter-spacing:.035em}
+#leader{background:linear-gradient(145deg,#10243bf2,#071421ed);border:1px solid #8cebdc40}#leader h3{color:#7cf7df}
+.row{padding:6px 2px;border-bottom:1px solid #ffffff0d}.row.me{color:#8fffe8}
+#stick{background:radial-gradient(circle at 35% 30%,#173a4d,#071522ed);border:1px solid #9beeea70;box-shadow:0 8px 28px #0006,inset 0 0 22px #53e5d018}
+#knob{background:linear-gradient(145deg,#b7fff0,#4bc9dc);box-shadow:0 0 22px #56e9d866,0 5px 20px #0008}
+#dash{background:linear-gradient(145deg,#ffe8a1,#ffad55);box-shadow:0 7px 25px #ffad553d}
+.modal{background:radial-gradient(circle at 100% 0%,#1b4660,#10283e 48%,#091827);border-color:#9ceeea44;box-shadow:0 25px 90px #000b}
+h1 em{color:#72f5dc;text-shadow:0 0 24px #59e9d755}.field:focus{border-color:#73e9d8;box-shadow:0 0 0 3px #55e2d21c}.note{color:#a6bfd0}
+@media(max-width:700px){.stat{min-width:57px}.stat b{font-size:15px}#hint{top:57px}}
 </style></head><body>
 <canvas id="game"></canvas>
 <div id="top">
@@ -45,7 +62,7 @@ h1{font-size:clamp(30px,8vw,44px);letter-spacing:-.055em;line-height:1;margin:0 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (()=>{'use strict';
-const W=72,H=48,STEP=145,PALETTE=['#55e2d2','#ffca69','#8d9cff','#ff7e9e','#a8e27b','#d28cff','#ff9f62','#5fc2ff'];
+const W=96,H=64,STEP=125,PALETTE=['#55e2d2','#ffca69','#8d9cff','#ff7e9e','#a8e27b','#d28cff','#ff9f62','#5fc2ff'];
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d');
 let grid=new Int16Array(W*H),players={},me=1,host=false,peer=null,conn=null,connections=[],timer=null,raf=0,lastFrame=0,elapsed=0,cell=22,viewW=0,viewH=0,dpr=1,captures=0,muted=true,audio=null,room='',direction={x:1,y:0},leaderOpen=false,toastTimer=0,worldReady=false;
 const index=(x,y)=>y*W+x,inside=(x,y)=>x>=0&&y>=0&&x<W&&y<H,color=id=>PALETTE[(Math.abs(id)-1)%PALETTE.length],rand=n=>Math.floor(Math.random()*n);
@@ -60,10 +77,10 @@ function broadcast(){const s=snapshot();connections.forEach(c=>send(c,s))}
 function applySnapshot(s){if(!s||!Array.isArray(s.grid)||!Array.isArray(s.players))return;grid=new Int16Array(s.grid);players={};for(const p of s.players)players[p.id]={...p};captures=s.captures||0;updateHud()}
 function updateHud(){const n=count(me);$('percent').textContent=(100*n/(W*H)).toFixed(1)+'%';$('tiles').textContent=n;$('players').textContent=Object.values(players).filter(p=>p.alive).length;const sorted=Object.values(players).sort((a,b)=>count(b.id)-count(a.id)).slice(0,5);$('leaders').innerHTML=sorted.map(p=>'<div class="row '+(p.id===me?'me':'')+'"><span>'+p.name+'</span><b>'+Math.round(100*count(p.id)/(W*H))+'%</b></div>').join('')}
 function updateNetLabel(s){$('hint').textContent=s}
-function capture(p){const trail=new Set(p.trail.map(t=>index(t.x,t.y))),seen=new Uint8Array(W*H),queue=[];for(let x=0;x<W;x++)for(const y of [0,H-1]){const k=index(x,y);if(!grid[k]&&!trail.has(k))queue.push(k)}for(let y=0;y<H;y++)for(const x of [0,W-1]){const k=index(x,y);if(!grid[k]&&!trail.has(k))queue.push(k)}let head=0;while(head<queue.length){const k=queue[head++];if(seen[k])continue;seen[k]=1;const x=k%W,y=Math.floor(k/W);for(const n of [x>0?k-1:-1,x<W-1?k+1:-1,y>0?k-W:-1,y<H-1?k+W:-1])if(n>=0&&!seen[n]&&!grid[n]&&!trail.has(n))queue.push(n)}for(let i=0;i<grid.length;i++)if(trail.has(i)||(!grid[i]&&!seen[i]))grid[i]=p.id;p.trail=[];captures++;audioTone(620,.1);if(p.id===me)notify('Territory captured!')}
+function capture(p){const trail=new Set(p.trail.map(t=>index(t.x,t.y))),seen=new Uint8Array(W*H),queue=[];for(let x=0;x<W;x++)for(const y of [0,H-1]){const k=index(x,y);if(!grid[k]&&!trail.has(k))queue.push(k)}for(let y=0;y<H;y++)for(const x of [0,W-1]){const k=index(x,y);if(!grid[k]&&!trail.has(k))queue.push(k)}let head=0;while(head<queue.length){const k=queue[head++];if(seen[k])continue;seen[k]=1;const x=k%W,y=Math.floor(k/W);for(const n of [x>0?k-1:-1,x<W-1?k+1:-1,y>0?k-W:-1,y<H-1?k+W:-1])if(n>=0&&!seen[n]&&!grid[n]&&!trail.has(n)){seen[n]=1;queue.push(n)}}for(let i=0;i<grid.length;i++)if(trail.has(i)||(!grid[i]&&!seen[i]))grid[i]=p.id;p.trail=[];captures++;audioTone(620,.1);if(p.id===me)notify('Territory captured!')}
 function eliminate(p){if(!p||!p.alive)return;p.alive=false;p.trail=[];if(p.id===me){$('dead').classList.remove('hidden');notify('Your trail was broken')}if(host){setTimeout(()=>{if(!players[p.id])return;const name=p.name,id=p.id;delete players[id];spawn(id,name,id<0);broadcast()},900)}}
-function chooseBotDirection(p){const dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].filter(d=>!(d.x===-p.dir.x&&d.y===-p.dir.y));const ahead={x:p.x+p.dir.x,y:p.y+p.dir.y};if(Math.random()<.16||!inside(ahead.x,ahead.y)||grid[index(Math.max(0,Math.min(W-1,ahead.x)),Math.max(0,Math.min(H-1,ahead.y)))]!==p.id&&!p.trail.length)p.dir=dirs[rand(dirs.length)]}
-function move(p){if(!p.alive)return;if(p.bot&&elapsed%5===0)chooseBotDirection(p);const steps=Date.now()<p.boostUntil?2:1;for(let s=0;s<steps;s++){const x=p.x+p.dir.x,y=p.y+p.dir.y;if(!inside(x,y)){p.dir={x:-p.dir.x,y:-p.dir.y};return}const k=index(x,y);if(grid[k]===p.id){p.x=x;p.y=y;if(p.trail.length)capture(p);return}if(p.trail.some(t=>t.x===x&&t.y===y)){eliminate(p);return}for(const other of Object.values(players)){if(other.id!==p.id&&other.alive&&other.trail.some(t=>t.x===x&&t.y===y)){eliminate(other)}}p.x=x;p.y=y;if(grid[k]!==p.id)p.trail.push({x,y});if(p.trail.length>W*H*.22){eliminate(p);return}for(const other of Object.values(players)){if(other.id!==p.id&&other.alive&&other.x===x&&other.y===y&&p.trail.length){eliminate(p);return}}}}
+function chooseBotDirection(p){const dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].filter(d=>!(d.x===-p.dir.x&&d.y===-p.dir.y));if(p.trail.length>=7){let target=null,best=1e9;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(grid[index(x,y)]===p.id){const d=Math.abs(x-p.x)+Math.abs(y-p.y);if(d<best){best=d;target={x,y}}}if(target){const choices=dirs.filter(d=>Math.abs(target.x-p.x-d.x)+Math.abs(target.y-p.y-d.y)<best);if(choices.length){p.dir=choices[rand(choices.length)];return}}}const nx=p.x+p.dir.x,ny=p.y+p.dir.y,blocked=!inside(nx,ny)||grid[index(Math.max(0,Math.min(W-1,nx)),Math.max(0,Math.min(H-1,ny)))]===p.id;if(blocked||Math.random()<.075){const safe=dirs.filter(d=>{const x=p.x+d.x,y=p.y+d.y;return inside(x,y)&&grid[index(x,y)]!==p.id});if(safe.length)p.dir=safe[rand(safe.length)]}}
+function move(p){if(!p.alive)return;if(p.bot&&elapsed%3===0)chooseBotDirection(p);const steps=Date.now()<p.boostUntil?2:1;for(let s=0;s<steps;s++){const x=p.x+p.dir.x,y=p.y+p.dir.y;if(!inside(x,y)){p.dir={x:-p.dir.x,y:-p.dir.y};return}const k=index(x,y);if(grid[k]===p.id){p.x=x;p.y=y;if(p.trail.length)capture(p);return}if(p.trail.some(t=>t.x===x&&t.y===y)){eliminate(p);return}for(const other of Object.values(players)){if(other.id!==p.id&&other.alive&&other.trail.some(t=>t.x===x&&t.y===y)){eliminate(other)}}p.x=x;p.y=y;if(grid[k]!==p.id)p.trail.push({x,y});if(p.trail.length>W*H*.22){eliminate(p);return}for(const other of Object.values(players)){if(other.id!==p.id&&other.alive&&other.x===x&&other.y===y&&p.trail.length){eliminate(p);return}}}}
 function simulation(){if(!host)return;elapsed++;for(const p of Object.values(players))if(p.alive)move(p);if(elapsed%2===0)broadcast();if(elapsed%3===0)updateHud()}
 function startSimulation(){clearInterval(timer);timer=setInterval(simulation,STEP)}
 function randomRoom(){return 'rush-'+Math.random().toString(36).slice(2,8)}
