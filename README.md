@@ -1,15 +1,15 @@
 # Territory Rush
 
-A mobile-friendly territory-capture arena inspired by the paper-io genre.
+A full-screen, mobile-first territory capture game.
 
-## Play
-Open the GitHub Pages site on desktop or mobile.
-- Desktop: WASD or arrow keys to steer; Space to dash.
-- Mobile: drag the on-screen joystick; tap DASH for a burst.
-- Leave your colour, draw a trail, and return to your territory to capture enclosed neutral tiles.
+## Controls
+- Desktop: WASD / arrow keys to steer, Space to dash.
+- Mobile: left-side joystick, DASH button.
+- Close a loop by returning to your territory to capture enclosed neutral cells.
+- The leaderboard is hidden by default and opens from the top-right list button.
 
-## Multiplayer model
-The first browser session to claim the room becomes the peer host. Other players connect directly through PeerJS/WebRTC using the shared room ID. The host tab must remain open for that live room; if it closes, refresh and a new visitor can host a new session. If the signalling service is unavailable, the game falls back to local AI rivals. GitHub Pages hosts the static game; it does not run a dedicated always-on game server.
+## Multiplayer
+Choose HOST ONLINE to create a room and share its code. Friends choose JOIN ROOM and enter the code. This uses PeerJS/WebRTC peer-to-peer signalling; the host tab must remain open. PLAY NOW starts a local AI arena and does not require network access.
 
-## Tech
-Vanilla HTML/CSS/JS, Canvas 2D, PeerJS 1.5.4 (CDN).
+## Hosting
+Static site deployed with GitHub Pages. GitHub Pages serves the client; it is not a dedicated always-on multiplayer server.
